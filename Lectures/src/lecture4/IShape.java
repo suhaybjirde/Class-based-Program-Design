@@ -56,7 +56,7 @@ interface IShape {
     //IShape grow(int inc);
 
     // is the area of this shape bigger than the area of the given shape?
-    //boolean isBiggerThan(IShape that);
+    boolean isBiggerThan(IShape that);
 }
 
 class CartPt {
@@ -102,6 +102,7 @@ class Circle implements IShape {
         Methods:
         ... this.area()             ... -- double
         ... this.distanceToOrigin() ... -- double
+        ... this.isBiggerThan(Ishape that) ... -- boolean
 
         Methods on Fields:
         ... this.center.distanceToOrigin ... -- double
@@ -116,6 +117,11 @@ class Circle implements IShape {
     public double distanceToOrigin() {
         return this.center.distanceToOrigin() - this.radius;
     }
+
+    // is the area of this shape bigger than the area of the given shape?
+    public boolean isBiggerThan(IShape that) {
+        return this.area() > that.area();
+    };
 }
 
 class Square implements IShape {
@@ -137,6 +143,7 @@ class Square implements IShape {
         Methods:
         ... this.area()             ... -- double
         ... this.distanceToOrigin() ... -- double
+        ... this.isBiggerThan(Ishape that) ... -- boolean
 
         Methods on Fields:
         ... this.topLeft.distanceToOrigin ... -- double
@@ -151,6 +158,11 @@ class Square implements IShape {
     public double distanceToOrigin() {
         return this.topLeft.distanceToOrigin();
     }
+
+    // is the area of this shape bigger than the area of the given shape?
+    public boolean isBiggerThan(IShape that) {
+        return this.area() > that.area();
+    };
 }
 
 class ExamplesIshape {
@@ -170,6 +182,12 @@ class ExamplesIshape {
         double expected = Math.sqrt(5000);
         return t.checkInexact(this.c1.distanceToOrigin(), 60.71, 0.001) &&
                 t.checkInexact(this.s1.distanceToOrigin(), expected, 0.001);
+    }
+
+    // test the method isBiggerThan in the classes that implement Isahpe
+    boolean testIsBiggerThan(Tester t) {
+        return t.checkExpect(this.c1.isBiggerThan(this.s1), false) &&
+                t.checkExpect(this.s1.isBiggerThan(this.c1), true);
     }
 }
 
