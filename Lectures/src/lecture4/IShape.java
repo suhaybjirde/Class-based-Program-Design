@@ -1,48 +1,46 @@
 package lecture4;
 
 /*
-                  +-----------------------------------+
-                  | IShape                            |
-                  +-----------------------------------+
-                  +-----------------------------------+
-                  | double area()                     |
-                  | double distanceToOrigin()         |
-                  | IShape grow(int inc)              |
-                  | boolean isBiggerThan(IShape that) |
-                  +-----------------------------------+
-                                 |
-                                / \
-                                ---
-                                 |
-               -------------------------------
-               |                             |
-+-----------------------------------+        |
-| Circle                            |        |
-+-----------------------------------+        |
-| int x                             |        |
-| int y                             |        |
-| int radius                        |        |
-| String color                      |        |
-+-----------------------------------+        |
-| double area()                     |        |
-| double distanceToOrigin()         |        |
-| IShape grow(int inc)              |        |
-| boolean isBiggerThan(IShape that) |        |
-+-----------------------------------+        |
-                                             |
-                      +-----------------------------------+
-                      | Square                            |
-                      +-----------------------------------+
-                      | int x                             |
-                      | int y                             |
-                      | int size                          |
-                      | String color                      |
-                      +-----------------------------------+
-                      | double area()                     |
-                      | double distanceToOrigin()         |
-                      | IShape grow(int inc)              |
-                      | boolean isBiggerThan(IShape that) |
-                      +-----------------------------------+
+                                  +-----------------------------------+
+                                  | IShape                            |
+                                  +-----------------------------------+
+                                  +-----------------------------------+
+                                  | double area()                     |
+                                  | double distanceToOrigin()         |
+                                  | IShape grow(int inc)              |
+                                  | boolean isBiggerThan(IShape that) |
+                                  +-----------------------------------+
+                                                 |
+                                                / \
+                                                ---
+                                                 |
+                               -------------------------------
+                               |                             |
+                +-----------------------------------+        |
+                | Circle                            |        |
+                +-----------------------------------+        |
+        + ----- | CartPt center                     |        |
+        |       | int radius                        |        |
+        |       | String color                      |        |
+        |       +-----------------------------------+        |
+        |       | double area()                     |        |
+        |       | double distanceToOrigin()         |        |
+        |       | IShape grow(int inc)              |        |
+        |       | boolean isBiggerThan(IShape that) |        |
+        |       +-----------------------------------+        |
+        |                                                    |
+        v                             +-----------------------------------+
++--------------------+                | Square                            |
+| CartPt             |                +-----------------------------------+
++--------------------+     < -------- | CartPt topLeft                    |
+| int x              |                | int size                          |
+| int y              |                | String color                      |
++--------------------+                +-----------------------------------+
+| distanceToOrigin() |                | double area()                     |
++--------------------+                | double distanceToOrigin()         |
+                                      | IShape grow(int inc)              |
+                                      | boolean isBiggerThan(IShape that) |
+                                      +-----------------------------------+
  */
 
 import tester.Tester;
@@ -52,7 +50,7 @@ interface IShape {
     double area();
 
     // to compute the distance from this shape to the origin
-    //double distanceToOrigin();
+    double distanceToOrigin();
 
     // to increase the size of this shape by the given increment
     //IShape grow(int inc);
@@ -61,74 +59,132 @@ interface IShape {
     //boolean isBiggerThan(IShape that);
 }
 
-class Circle implements IShape {
-    int x; // to represent the center of a circle
+class CartPt {
+    int x;
     int y;
+
+    CartPt(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    /* TEMPLATE
+        Fields:
+        ... this.x ... -- int
+        ... this.y ... -- int
+
+        Methods:
+        ... this.distanceToOrigin() ... -- double
+     */
+
+    // calculate the distance between point and the origin
+    double distanceToOrigin() {
+        return Math.sqrt(this.x * this.x + this.y * this.y);
+    }
+}
+
+class Circle implements IShape {
+    CartPt center;
     int radius;
     String color;
 
-    Circle(int x, int y, int radius, String color) {
-        this.x = x;
-        this.y = y;
+    Circle(CartPt center, int radius, String color) {
+        this.center = center;
         this.radius = radius;
         this.color = color;
     }
     /* TEMPLATE:
         Fields:
-        ... this.x ...     -- int
-        ... this.y ...     -- int
+        ... this.topLeft ... -- CartPt
         ... this.radius ...  -- int
         ... this.color ... -- String
 
         Methods:
-        ... this.area() ... -- double
+        ... this.area()             ... -- double
+        ... this.distanceToOrigin() ... -- double
+
+        Methods on Fields:
+        ... this.center.distanceToOrigin ... -- double
      */
 
     //to compute the area of this shape
     public double area() {
         return Math.PI * this.radius * this.radius;
     }
+
+    // to compute the distance from this shape to the origin
+    public double distanceToOrigin() {
+        return this.center.distanceToOrigin() - this.radius;
+    }
 }
 
 class Square implements IShape {
-    int x;
-    int y;
+    CartPt topLeft;
     int size;
     String color;
 
-    Square(int x, int y, int size, String color) {
-        this.x = x;
-        this.y = y;
+    Square(CartPt topLeft, int size, String color) {
+        this.topLeft = topLeft;
         this.size = size;
         this.color = color;
     }
     /* TEMPLATE:
         Fields:
-        ... this.x ...     -- int
-        ... this.y ...     -- int
-        ... this.redius ...  -- int
+        ... this.topLeft ... -- CartPt
+        ... this.size ...  -- int
         ... this.color ... -- String
 
         Methods:
-        ... this.area() ... -- double
+        ... this.area()             ... -- double
+        ... this.distanceToOrigin() ... -- double
+
+        Methods on Fields:
+        ... this.topLeft.distanceToOrigin ... -- double
      */
 
     //to compute the area of this shape
     public double area() {
         return this.size * this.size;
     }
+
+    // to compute the distance from this shape to the origin
+    public double distanceToOrigin() {
+        return this.topLeft.distanceToOrigin();
+    }
 }
 
 class ExamplesIshape {
     ExamplesIshape() {}
 
-    IShape c1 = new Circle(50, 50, 10, "red");
-    IShape s1 = new Square(50, 50, 30, "red");
+    IShape c1 = new Circle(new CartPt(50, 50), 10, "red");
+    IShape s1 = new Square(new CartPt(50, 50), 30, "red");
 
     // test the method area in the classes that implement IShape
     boolean testIshapeArea(Tester t) {
         return t.checkInexact(this.c1.area(),314.15, 0.01) &&
                 t.checkInexact(this.s1.area(), 900.0, 0.01);
+    }
+
+    // test the method distanceToOrigin in the classes that implement Ishape
+    boolean testIshapeDistanceToOrigin(Tester t) {
+        double expected = Math.sqrt(5000);
+        return t.checkInexact(this.c1.distanceToOrigin(), 60.71, 0.001) &&
+                t.checkInexact(this.s1.distanceToOrigin(), expected, 0.001);
+    }
+}
+
+class ExamplesCartPt {
+    ExamplesCartPt() {}
+
+    CartPt p1 = new CartPt(0, 0);
+    CartPt p2 = new CartPt(3, 4);
+    CartPt p3 = new CartPt(7, 1);
+
+    // test the method distanceToOrigin in th CartPt class
+    boolean testDistanceToOrigin(Tester t) {
+        return  t.checkInexact(this.p1.distanceToOrigin(), 0.0, 0.001) &&
+                t.checkInexact(this.p2.distanceToOrigin(), 5.0, 0.001) &&
+                t.checkInexact(this.p3.distanceToOrigin(), Math.sqrt(50), 0.001);
     }
 }
 
