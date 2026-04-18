@@ -57,6 +57,9 @@ interface IShape {
 
     // is the area of this shape bigger than the area of the given shape?
     boolean isBiggerThan(IShape that);
+
+    // is this shape contain a given point?
+    boolean contains(CartPt pt);
 }
 
 class CartPt {
@@ -109,6 +112,8 @@ class Circle implements IShape {
         ... this.area()             ... -- double
         ... this.distanceToOrigin() ... -- double
         ... this.isBiggerThan(Ishape that) ... -- boolean
+        ... this.grow(int inc) ...      -- Ishape
+        ... this.contains(CartPt pt) ... boolean
 
         Methods on Fields:
         ... this.center.distanceToOrigin ... -- double
@@ -134,6 +139,11 @@ class Circle implements IShape {
     public IShape grow(int inc) {
         return new Circle(this.center, this.radius + inc, this.color);
     }
+
+    // is this shape contain a given point?
+    public boolean contains(CartPt pt) {
+        return this.center.distanceTo(pt) < this.radius;
+    }
 }
 
 class Square implements IShape {
@@ -157,6 +167,7 @@ class Square implements IShape {
         ... this.distanceToOrigin() ... -- double
         ... this.isBiggerThan(Ishape that) ... -- boolean
         ... this.grow(int inc) ... -- double
+        ... this.contains(CartPt pt) ... -- boolean
 
         Methods on Fields:
         ... this.topLeft.distanceToOrigin ... -- double
@@ -181,6 +192,13 @@ class Square implements IShape {
     // to increase the size of this shape by the given increment
     public IShape grow(int inc) {
         return new Square(this.topLeft, this.size + inc, this.color);
+    }
+
+    public boolean contains(CartPt pt) {
+        return (this.topLeft.x <= pt.x) &&
+                (pt.x <= this.topLeft.x + this.size) &&
+                (this.topLeft.y <= pt.y) &&
+                (pt.y <= this.topLeft.y + this.size);
     }
 }
 
@@ -213,6 +231,14 @@ class ExamplesIshape {
     boolean testGrow(Tester t) {
         return t.checkExpect(this.c1.grow(20), new Circle(new CartPt(50, 50), 30, "red")) &&
                 t.checkExpect(this.s1.grow(20), new Square(new CartPt(50, 50), 50, "red"));
+    }
+
+    // test the method grow in the classes that implement Ishape
+    boolean testContains(Tester t) {
+        return t.checkExpect(this.c1.contains(new CartPt(70, 50)), false) &&
+                t.checkExpect(this.c1.contains(new CartPt(55, 55)), true) &&
+                t.checkExpect(this.s1.contains(new CartPt(90,60)), false) &&
+                t.checkExpect(this.s1.contains(new CartPt(50,60)), true);
     }
 }
 
