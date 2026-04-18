@@ -53,7 +53,7 @@ interface IShape {
     double distanceToOrigin();
 
     // to increase the size of this shape by the given increment
-    //IShape grow(int inc);
+    IShape grow(int inc);
 
     // is the area of this shape bigger than the area of the given shape?
     boolean isBiggerThan(IShape that);
@@ -122,6 +122,11 @@ class Circle implements IShape {
     public boolean isBiggerThan(IShape that) {
         return this.area() > that.area();
     };
+
+    // to increase the size of this shape by the given increment
+    public IShape grow(int inc) {
+        return new Circle(this.center, this.radius + inc, this.color);
+    }
 }
 
 class Square implements IShape {
@@ -144,6 +149,7 @@ class Square implements IShape {
         ... this.area()             ... -- double
         ... this.distanceToOrigin() ... -- double
         ... this.isBiggerThan(Ishape that) ... -- boolean
+        ... this.grow(int inc) ... -- double
 
         Methods on Fields:
         ... this.topLeft.distanceToOrigin ... -- double
@@ -163,6 +169,11 @@ class Square implements IShape {
     public boolean isBiggerThan(IShape that) {
         return this.area() > that.area();
     };
+
+    // to increase the size of this shape by the given increment
+    public IShape grow(int inc) {
+        return new Square(this.topLeft, this.size + inc, this.color);
+    }
 }
 
 class ExamplesIshape {
@@ -188,6 +199,12 @@ class ExamplesIshape {
     boolean testIsBiggerThan(Tester t) {
         return t.checkExpect(this.c1.isBiggerThan(this.s1), false) &&
                 t.checkExpect(this.s1.isBiggerThan(this.c1), true);
+    }
+
+    // test the method grow in the classes that implement Ishape
+    boolean testGrow(Tester t) {
+        return t.checkExpect(this.c1.grow(20), new Circle(new CartPt(50, 50), 30, "red")) &&
+                t.checkExpect(this.s1.grow(20), new Square(new CartPt(50, 50), 50, "red"));
     }
 }
 
