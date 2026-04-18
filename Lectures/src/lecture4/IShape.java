@@ -30,15 +30,15 @@ package lecture4;
         |       +-----------------------------------+        |
         |                                                    |
         v                             +-----------------------------------+
-+--------------------+                | Square                            |
-| CartPt             |                +-----------------------------------+
-+--------------------+     < -------- | CartPt topLeft                    |
-| int x              |                | int size                          |
-| int y              |                | String color                      |
-+--------------------+                +-----------------------------------+
-| distanceToOrigin() |                | double area()                     |
-+--------------------+                | double distanceToOrigin()         |
-                                      | IShape grow(int inc)              |
++-----------------------+             | Square                            |
+| CartPt                |             +-----------------------------------+
++-----------------------+  < -------- | CartPt topLeft                    |
+| int x                 |             | int size                          |
+| int y                 |             | String color                      |
++-----------------------+             +-----------------------------------+
+| distanceToOrigin()    |             | double area()                     |
+| contains(CartPt that) |             | double distanceToOrigin()         |
++-----------------------+             | IShape grow(int inc)              |
                                       | boolean isBiggerThan(IShape that) |
                                       +-----------------------------------+
  */
@@ -75,11 +75,17 @@ class CartPt {
 
         Methods:
         ... this.distanceToOrigin() ... -- double
+        ... this.distanceTo(CartPt that) ... -- double
      */
 
     // calculate the distance between point and the origin
     double distanceToOrigin() {
         return Math.sqrt(this.x * this.x + this.y * this.y);
+    }
+
+    // computes the distance to a specific point
+    double distanceTo(CartPt that) {
+        return Math.sqrt((this.x - that.x) * (this.x - that.x) + (this.y - that.y) * (this.y - that.y));
     }
 }
 
@@ -106,6 +112,7 @@ class Circle implements IShape {
 
         Methods on Fields:
         ... this.center.distanceToOrigin ... -- double
+        ... this.center.distanceTo(CartPt that) .. -- double
      */
 
     //to compute the area of this shape
@@ -153,6 +160,7 @@ class Square implements IShape {
 
         Methods on Fields:
         ... this.topLeft.distanceToOrigin ... -- double
+        ... this.center.distanceTo(CartPt that) .. -- double
      */
 
     //to compute the area of this shape
@@ -215,11 +223,18 @@ class ExamplesCartPt {
     CartPt p2 = new CartPt(3, 4);
     CartPt p3 = new CartPt(7, 1);
 
-    // test the method distanceToOrigin in th CartPt class
+    // test the method distanceToOrigin in the CartPt class
     boolean testDistanceToOrigin(Tester t) {
         return  t.checkInexact(this.p1.distanceToOrigin(), 0.0, 0.001) &&
                 t.checkInexact(this.p2.distanceToOrigin(), 5.0, 0.001) &&
                 t.checkInexact(this.p3.distanceToOrigin(), Math.sqrt(50), 0.001);
+    }
+
+    // test the method distanceTo in the CartPt class
+    boolean testDistanceTo(Tester t) {
+        return t.checkInexact(this.p1.distanceTo(this.p2), 5.0, 0.001) &&
+                t.checkInexact(this.p2.distanceTo(this.p3), 5.0, 0.001) &&
+                t.checkInexact(this.p1.distanceTo(this.p3), Math.sqrt(50), 0.001);
     }
 }
 
