@@ -18,6 +18,13 @@ interface IAT {
     // To compute how many ancestors of this ancestor tree (*including* this ancestor tree itself)
     // are women older than 40 (in the current year).
     int femaleAncOver40Help();
+
+    // To determine if this ancestry tree is well-formed
+    boolean wellFormed();
+
+    // To determine if this ancestry tree is older than the given year of birth,
+    // and its parents are well-formed
+    boolean wellFormedHelp(int childYob);
 }
 interface ILoString {
 
@@ -41,9 +48,11 @@ class Unknown implements IAT {
 
     /*TEMPLATE
     METHODS:
-    ... this.count() ...            -- int
-    ... this.countHelp() ...        -- int
-    ... this.femaleAncOver40()      -- int
+    ... this.count() ...                -- int
+    ... this.countHelp() ...            -- int
+    ... this.femaleAncOver40()          -- int
+    ... this.wellFormed()               -- boolean
+    ... wellFormedHelp(int childYob)    -- boolean
      */
 
     // To compute the number of known ancestors of this Unknown (excluding this Unknown itself)
@@ -68,6 +77,17 @@ class Unknown implements IAT {
     // are women older than 40 (in the current year).
     public int femaleAncOver40Help() {
         return 0;
+    }
+
+    // To determine if this Unknown is well-formed
+    public boolean wellFormed() {
+        return true;
+    }
+
+    // To determine if this Unknown is older than the given year of birth,
+    // and its parents are well-formed
+    public boolean wellFormedHelp(int childYob) {
+        return true;
     }
 }
 
@@ -97,13 +117,19 @@ class Person implements IAT {
     ... this.count() ...                    -- int
     ... this.countHelp() ...                -- int
     ... this.femaleAncOver40()              -- int
+    ... this.wellFormed()                   -- int
+    ... this.wellFormedHelp(int childYob)   -- boolean
     METHODS OF THE FIELDS:
     ... this.mom.count()                    -- int
     ... this.mom.countHelp() ...            -- int
     ... this.mom.femaleAncOver40()          -- int
+    ... this.mom.wellFormed()               -- boolean
+    ... this.mom.wellFormedHelp(int childYob) -- boolean
     ... this.dad.count()                    -- int
     ... this.dad.countHelp() ...            -- int
     ... this.dad.femaleAncOver40()          -- int
+    ... this.dad.wellFormed()               -- boolean
+    ... this.dad.wellFormedHelp(int childYob) -- boolean
      */
 
     // To compute the number of known ancestors of this Person
@@ -133,6 +159,18 @@ class Person implements IAT {
         else {
             return this.mom.femaleAncOver40Help() + this.dad.femaleAncOver40Help();
         }
+    }
+
+    // To determine if this Person is well-formed
+    public boolean wellFormed() {
+        return this.mom.wellFormedHelp(this.yob) && this.mom.wellFormedHelp(this.yob);
+    }
+
+    // To determine if this Person is well-formed
+    public boolean wellFormedHelp(int childYob) {
+        return this.yob <= childYob &&
+                this.mom.wellFormedHelp(this.yob) &&
+                this.dad.wellFormedHelp(this.yob);
     }
 }
 
@@ -173,5 +211,14 @@ class ExamplesIAT {
     boolean testFemaleAncOver40Help(Tester t) {
         return t.checkExpect(this.enid.femaleAncOver40(), 0) &&
                 t.checkExpect(this.andrew.femaleAncOver40(), 8);
+    }
+
+    // test the method wellFormed in the classes the implement IAT interface
+    boolean testWellFormed(Tester t) {
+        return  t.checkExpect(new Unknown().wellFormed(), true) &&
+                t.checkExpect(this.andrew.wellFormed(), true) &&
+                t.checkExpect(
+                        new Person("Zane", 2000, true, this.andrew, this.bree).wellFormed(),
+                        false);
     }
 }
