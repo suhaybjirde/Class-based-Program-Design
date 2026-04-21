@@ -10,6 +10,14 @@ interface IAT {
     // To compute the number of known ancestors of this ancestor tree
     // (*including* this ancestor tree itself)
     int countHelp();
+
+    // To compute how many ancestors of this ancestor tree (excluding this ancestor tree itself)
+    // are women older than 40 (in the current year).
+    int femaleAncOver40();
+
+    // To compute how many ancestors of this ancestor tree (*including* this ancestor tree itself)
+    // are women older than 40 (in the current year).
+    int femaleAncOver40Help();
 }
 interface ILoString {
 
@@ -35,6 +43,7 @@ class Unknown implements IAT {
     METHODS:
     ... this.count() ...            -- int
     ... this.countHelp() ...        -- int
+    ... this.femaleAncOver40()      -- int
      */
 
     // To compute the number of known ancestors of this Unknown (excluding this Unknown itself)
@@ -46,6 +55,18 @@ class Unknown implements IAT {
     // To compute the number of known ancestors of this unKnown
     // (*including* this unKnown tree itself)
     public int countHelp() {
+        return 0;
+    }
+
+    // To compute how many ancestors of this ancestor tree (excluding this ancestor tree itself)
+    // are women older than 40 (in the current year).
+    public int femaleAncOver40() {
+        return 0;
+    }
+
+    // To compute how many ancestors of this ancestor tree (*including* this ancestor tree itself)
+    // are women older than 40 (in the current year).
+    public int femaleAncOver40Help() {
         return 0;
     }
 }
@@ -67,19 +88,22 @@ class Person implements IAT {
 
     /*TEMPLATE
     FIELDS:
-    ... this.name ...              -- String
-    ... this.yob  ...              -- int
-    ... this.isMale ...            -- boolean
-    ... this.mom    ...            -- IAT
-    ... this.dad    ...            -- IAT
+    ... this.name ...                       -- String
+    ... this.yob  ...                       -- int
+    ... this.isMale ...                     -- boolean
+    ... this.mom    ...                     -- IAT
+    ... this.dad    ...                     -- IAT
     METHODS:
-    .. this.count() ...            -- int
-    ... this.countHelp() ...       -- int
+    ... this.count() ...                    -- int
+    ... this.countHelp() ...                -- int
+    ... this.femaleAncOver40()              -- int
     METHODS OF THE FIELDS:
-    ... this.mom.count()           -- int
-    ... this.mom.countHelp() ...       -- int
-    ... this.dad.count()           -- int
-    ... this.dad.countHelp() ...       -- int
+    ... this.mom.count()                    -- int
+    ... this.mom.countHelp() ...            -- int
+    ... this.mom.femaleAncOver40()          -- int
+    ... this.dad.count()                    -- int
+    ... this.dad.countHelp() ...            -- int
+    ... this.dad.femaleAncOver40()          -- int
      */
 
     // To compute the number of known ancestors of this Person
@@ -92,6 +116,23 @@ class Person implements IAT {
     // (*including* this Person itself)
     public int countHelp() {
         return 1 + this.mom.countHelp() + this.dad.countHelp();
+    }
+
+    // To compute how many ancestors of this ancestor tree (excluding this ancestor tree itself)
+    // are women older than 40 (in the current year).
+    public int femaleAncOver40() {
+        return this.mom.femaleAncOver40Help() + this.dad.femaleAncOver40Help();
+    }
+
+    // To compute how many ancestors of this ancestor tree (*including* this ancestor tree itself)
+    // are women older than 40 (in the current year).
+    public int femaleAncOver40Help() {
+        if (!this.isMale && 2026 - this.yob > 40) {
+            return 1 + this.mom.femaleAncOver40Help() + this.dad.femaleAncOver40Help();
+        }
+        else {
+            return this.mom.femaleAncOver40Help() + this.dad.femaleAncOver40Help();
+        }
     }
 }
 
@@ -126,5 +167,11 @@ class ExamplesIAT {
                 t.checkExpect(this.david.count(), 1) &&
                 t.checkExpect(this.clyde.count(), 3) &&
                 t.checkExpect(this.andrew.count(), 16);
+    }
+
+    // test the method femaleAncOver40 in the classes that implement IAT interface
+    boolean testFemaleAncOver40Help(Tester t) {
+        return t.checkExpect(this.enid.femaleAncOver40(), 0) &&
+                t.checkExpect(this.andrew.femaleAncOver40(), 8);
     }
 }
