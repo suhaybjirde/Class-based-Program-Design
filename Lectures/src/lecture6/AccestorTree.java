@@ -1,7 +1,15 @@
 package lecture6;
 
-interface IAT {
+import tester.Tester;
 
+interface IAT {
+    // To compute the number of known ancestors of this ancestor tree
+    // (excluding this ancestor tree itself)
+    int count();
+
+    // To compute the number of known ancestors of this ancestor tree
+    // (*including* this ancestor tree itself)
+    int countHelp();
 }
 interface ILoString {
 
@@ -22,6 +30,24 @@ class ConsLoString implements ILoString {
 }
 class Unknown implements IAT {
     Unknown() {}
+
+    /*TEMPLATE
+    METHODS:
+    ... this.count() ...            -- int
+    ... this.countHelp() ...        -- int
+     */
+
+    // To compute the number of known ancestors of this Unknown (excluding this Unknown itself)
+    // (excluding this Unknown tree itself)
+    public int count() {
+        return 0;
+    }
+
+    // To compute the number of known ancestors of this unKnown
+    // (*including* this unKnown tree itself)
+    public int countHelp() {
+        return 0;
+    }
 }
 
 class Person implements IAT {
@@ -37,6 +63,35 @@ class Person implements IAT {
         this.isMale = isMale;
         this.mom = mom;
         this.dad = dad;
+    }
+
+    /*TEMPLATE
+    FIELDS:
+    ... this.name ...              -- String
+    ... this.yob  ...              -- int
+    ... this.isMale ...            -- boolean
+    ... this.mom    ...            -- IAT
+    ... this.dad    ...            -- IAT
+    METHODS:
+    .. this.count() ...            -- int
+    ... this.countHelp() ...       -- int
+    METHODS OF THE FIELDS:
+    ... this.mom.count()           -- int
+    ... this.mom.countHelp() ...       -- int
+    ... this.dad.count()           -- int
+    ... this.dad.countHelp() ...       -- int
+     */
+
+    // To compute the number of known ancestors of this Person
+    // (excluding this Person tree itself)
+    public int count() {
+        return this.mom.countHelp() + this.dad.countHelp();
+    }
+
+    // To compute the number of known ancestors of this Person
+    // (*including* this Person itself)
+    public int countHelp() {
+        return 1 + this.mom.countHelp() + this.dad.countHelp();
     }
 }
 
@@ -64,4 +119,12 @@ class ExamplesIAT {
     IAT bree = new Person("Bree", 1981, false, this.claire, this.cameron);
 
     IAT andrew = new Person("Andrew", 2001, true, this.bree, this.bill);
+
+    // test the method count in the classes that implement IAT interface
+    boolean testCount(Tester t) {
+        return t.checkExpect(this.enid.count(), 0) &&
+                t.checkExpect(this.david.count(), 1) &&
+                t.checkExpect(this.clyde.count(), 3) &&
+                t.checkExpect(this.andrew.count(), 16);
+    }
 }
