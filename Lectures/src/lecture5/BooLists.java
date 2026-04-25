@@ -13,6 +13,8 @@ import tester.Tester;
                | double salePrice(int discount) |                       |
                | ILoBook allBefore(int y)       |                       |
                | ILoBook sortByPrice()          |                       |
+               | ILOBook sortByTitle()          |                       |
+               | ILOBook insertByTitle(Book b)  |                       |
                +--------------------------------+                       |
                                 |                                       |
                                / \                                      |
@@ -30,8 +32,10 @@ import tester.Tester;
 | int cheaperThan(int price)     |   | int cheaperThan(int price)     |
 | ILoBook allBefore(int y)       | | | int count()                    |
 | ILoBook sortByPrice()          | | | double salePrice(int discount) |
-+--------------------------------+ | | ILoBook allBefore(int y)       |
-                                   | | ILoBook sortByPrice()          |
+| ILoBook sortByTitle()          | | | ILoBook allBefore(int y)       |
+| ILoBook insertByTitle(Book b)  | | | ILoBook sortByPrice()          |
++-------------------------------+  | | ILOBook sortByTitle()          |
+                                   | | ILOBook insertByTitle(Book b)  |
                                    | +--------------------------------+
                                    v
                    +--------------------------------+
@@ -44,6 +48,7 @@ import tester.Tester;
                    +--------------------------------+
                    | double salePrice(int discount) |
                    | boolean publishedBefore(int y) |
+                   | boolean titleBefore (book b)   |
                    +--------------------------------+
  */
 interface ILOBook {
@@ -67,6 +72,12 @@ interface ILOBook {
 
     // produce a list of all books in this list, sorted by their price
     ILOBook sortByPrice();
+
+    // produce a list of all books in this list, sorted by their title
+    ILOBook sortByTitle();
+
+    // produce a new list with the given book added to the already title-sorted list
+    ILOBook insertByTitle(Book b);
 }
 class Book {
     String name;
@@ -91,6 +102,7 @@ class Book {
      ... this.salePrice(int dis) ... -- double
      ... this.publishedBefore(int y) ... -- double
      ... this.cheaperThan(Book b) ...    -- boolean
+     ... this.titleBefore(Book b) ...    -- boolean
      */
 
     // the given discount rate (as percentage)
@@ -107,6 +119,11 @@ class Book {
     boolean cheaperThan(Book b) {
         return this.price < b.price;
     }
+
+    // Does this book's title come before the given book's title alphabetically?
+    boolean titleBefore(Book b) {
+        return this.name.compareTo(b.name) < 0;
+    }
 }
 
 class MtLOBook implements ILOBook {
@@ -121,6 +138,8 @@ class MtLOBook implements ILOBook {
     ... this.cheaperThan(int price) ...            -- ILOBook
     ... this.totalPrice() ...                      -- int
     ... this.insert(Book b) ...                    -- ILOBook
+    ... this.sortByTitle()    ...                  -- ILOBook
+    ... this.insertByTitle(Book b)    ...          -- ILOBook
      */
 
     // count the books in this list
@@ -157,6 +176,16 @@ class MtLOBook implements ILOBook {
     public ILOBook insert(Book b) {
         return new ConsLOBook(b, this);
     }
+
+    // produce a list of all books in this list, sorted by their title
+    public ILOBook sortByTitle() {
+        return this;
+    }
+
+    // produce a new list with the given book added to the already title-sorted list
+    public ILOBook insertByTitle(Book b) {
+        return new ConsLOBook(b, this);
+    }
 }
 
 class ConsLOBook implements ILOBook {
@@ -182,15 +211,20 @@ class ConsLOBook implements ILOBook {
     ... this.cheaperThan(int price) ...            -- ILOBook
     ... this.totalPrice() ...                      -- int
     ... this.insert(Book b) ...                    -- ILOBook
+    ... this.sortByTitle() ...                     -- ILOBook
+    ... this.insertByTitle(Book b) ...             -- ILOBook
     Methods for Fields:
     ... this.first.salePrice(int dis) ...                -- double
     ... this.first.publishedBefore(int y) ...            -- double
+    ... this.first.titleBefore(Book b) ...              -- boolean
     ... this.rest.count() ...                           -- int
     ... this.rest.salePrice(int discount) ...           -- double
     ... this.rest.allBefore(int year) ...               -- ILOBook
     ... this.rest.totalPrice() ...                      -- int
     ... this.rest.cheaperThan(int price) ...            -- ILOBook
     ... this.rest.totalPrice() ...                      -- int
+    ... this.rest.sortByTitle() ...                     -- ILOBook
+    ... this.rest.insertByTitle(Book b) ...             -- ILOBook
     */
 
     // count the books in this list
@@ -242,6 +276,20 @@ class ConsLOBook implements ILOBook {
     public ILOBook sortByPrice() {
         return this.rest.sortByPrice().insert(this.first);
     }
+
+    // produce a list of all books in this list, sorted by their title
+    public ILOBook sortByTitle() {
+        return this.rest.sortByTitle().insertByTitle(this.first);
+    }
+
+    // produce a new list with the given book added to the already title-sorted list
+    public ILOBook insertByTitle(Book b) {
+        if (this.first.titleBefore(b)) {
+            return new ConsLOBook(this.first, this.rest.insertByTitle(b));
+        } else {
+            return new ConsLOBook(b, this);
+        }
+    }
 }
 
 
@@ -269,6 +317,12 @@ class ExamplesILOBook {
     boolean testCheaperthanBook(Tester t) {
         return t.checkExpect(this.htdp.cheaperThan(this.lpp), false) &&
                 t.checkExpect(this.ll.cheaperThan(this.lpp), true);
+    }
+
+    // test the method titleBefore in the class Book
+    boolean testTitleBefore(Tester t) {
+        return t.checkExpect(this.htdp.titleBefore(this.lpp), true) &&
+                t.checkExpect(this.ll.titleBefore(this.lpp), true);
     }
     // Examples for the MtLoBook class
     ILOBook mtList = new MtLOBook();
@@ -331,5 +385,18 @@ class ExamplesILOBook {
         return t.checkExpect(this.listOf1.sortByPrice(), new ConsLOBook(this.htdp, new MtLOBook())) &&
                 t.checkExpect(this.listOf2.sortByPrice(), new ConsLOBook(this.lpp, new ConsLOBook(this.htdp, new MtLOBook()))) &&
                 t.checkExpect(this.unsortedList3.sortByPrice(), new ConsLOBook(this.ll, new ConsLOBook(this.lpp, new ConsLOBook(this.htdp, new MtLOBook()))));
+    }
+
+    // test method sortByTitle in the classes that implement ILOBook interface
+    boolean testSortByTitle(Tester t) {
+        return t.checkExpect(this.mtList.sortByTitle(), this.mtList) &&
+                t.checkExpect(this.listOf3.sortByTitle(),
+                   new ConsLOBook(this.htdp,
+                      new ConsLOBook(this.ll,
+                         new ConsLOBook(this.lpp, this.mtList)))) &&
+                t.checkExpect(new ConsLOBook(this.zZ, this.listOf3).sortByTitle(),
+                  new ConsLOBook(this.zZ,
+                     new ConsLOBook(this.htdp,
+                        new ConsLOBook(this.ll, new ConsLOBook(this.lpp, this.mtList)))));
     }
 }
