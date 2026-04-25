@@ -1,0 +1,17 @@
+### Methods for unions
+A **union** means that a value belongs to one of several possible classes. For example, if you have an interface ```IShape``` and classes like ```Circle``` and ```Square```, then any value of type ```IShape``` must be either a ```Circle``` or a ```Square```. 
+
+In functional programming (like Racket), if you want to find the area of a shape, you write one function with a cond that asks: "Are you a circle? Are you a square?"
+
+In earlier work, you wrote methods for a single class, where all fields were known and fixed. With unions, you don’t know which specific class you are working with at compile time, so you need a design that works uniformly across all possibilities. The solution is to define the method in the interface and then implement it separately in each class that belongs to the union. The interface specifies what operations are available, and each class provides its own version of how that operation behaves.
+
+For example, suppose you want every shape to have an ```area()``` method. You first declare this method in the ```IShape``` interface. Then, each class—such as ```Circle``` and ```Square```—implements its own version of ```area()```. The ```Circle``` computes area using the formula πr², while the ```Square``` computes it as side × side. Even though both methods share the same name and signature, their internal logic is different because the data they rely on is different.
+This pattern is essential: every class in the union must implement all methods declared in the interface.
+
+An important example discussed is a method like ```isBiggerThan```, which compares two shapes based on area. This method takes another ```IShape``` as a parameter. Inside the method, you call ```this.area()``` and ```that.area()``` and compare the results. Even though that is typed as ```IShape```, it could be a ```Circle``` or a ```Square```. The key idea is that you can still call ```area()``` on it, because the interface guarantees that all shapes have that method. Each class implements ```isBiggerThan``` in the same way, which reveals some duplication, but that duplication is intentional at this stage and will later motivate abstraction techniques like inheritance.
+
+This leads to one of the most important concepts in the lecture: **dynamic dispatch**. When you call a method on an object whose type is an interface, Java determines at runtime which specific implementation to execute. For example, if you store a ```Circle``` in a variable of type ```IShape``` and call ```area()```, Java will execute the Circle’s version of ```area()```, not some generic one. This behavior allows you to write flexible and reusable code, because you can work with the interface type while still getting class-specific behavior.
+
+At a deeper level, the lecture is illustrating **polymorphism**, which means *“many forms.”* A single interface supports multiple implementations, and the same method call can produce different behavior depending on the object’s actual class. This is what allows you to write general code that works across a variety of data types without needing to check which specific class you are dealing with.
+
+The most important takeaway is that when working with unions, you must define all operations in the interface and implement them in every class in the union. Each implementation uses the data specific to that class, and method calls are resolved at runtime through dynamic dispatch. This approach avoids conditional logic like instanceof checks and leads to cleaner, more maintainable designs.
