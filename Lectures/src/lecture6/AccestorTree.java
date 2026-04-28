@@ -25,13 +25,20 @@ interface IAT {
     // To determine if this ancestry tree is older than the given year of birth,
     // and its parents are well-formed
     boolean wellFormedHelp(int childYob);
+
+    // To compute the names of all the known ancestors in this ancestor tree
+    // (including this ancestor tree itself)
+    ILoString ancNames();
+
+    // To assist in collecting ancestor names by passing along the names
+    // discovered so far in the traversal
+    ILoString ancNamesHelp(ILoString rsf);
 }
 interface ILoString {
-
 }
 
-class MtString implements ILoString {
-    MtString() {}
+class MtLoString implements ILoString {
+    MtLoString() {}
 }
 
 class ConsLoString implements ILoString {
@@ -53,6 +60,8 @@ class Unknown implements IAT {
     ... this.femaleAncOver40()          -- int
     ... this.wellFormed()               -- boolean
     ... wellFormedHelp(int childYob)    -- boolean
+    ... this.ancNames()                 -- ILoString
+    ... this.ancNamesHelp(ILoString rsf)    -- ILoString
      */
 
     // To compute the number of known ancestors of this Unknown (excluding this Unknown itself)
@@ -89,6 +98,17 @@ class Unknown implements IAT {
     public boolean wellFormedHelp(int childYob) {
         return true;
     }
+
+    // To compute the names of all the known ancestors in this ancestor tree
+    // (including this ancestor tree itself)
+    public ILoString ancNames() {
+        return new MtLoString();
+    }
+
+    // There are no names to add, so just return the rsf accumulator exactly as is
+    public ILoString ancNamesHelp(ILoString rsf) {
+        return rsf;
+    }
 }
 
 class Person implements IAT {
@@ -119,17 +139,23 @@ class Person implements IAT {
     ... this.femaleAncOver40()              -- int
     ... this.wellFormed()                   -- int
     ... this.wellFormedHelp(int childYob)   -- boolean
+    ... this.ancNames() ...                 -- ILoString
+    ... this.ancNamesHelp(ILoString rsf)    -- ILoString
     METHODS OF THE FIELDS:
     ... this.mom.count()                    -- int
     ... this.mom.countHelp() ...            -- int
     ... this.mom.femaleAncOver40()          -- int
     ... this.mom.wellFormed()               -- boolean
     ... this.mom.wellFormedHelp(int childYob) -- boolean
+    ... this.mom.ancNames() ...              -- ILoString
+    ... this.mom.ancNamesHelp(ILoString)     -- ILoString
     ... this.dad.count()                    -- int
     ... this.dad.countHelp() ...            -- int
     ... this.dad.femaleAncOver40()          -- int
     ... this.dad.wellFormed()               -- boolean
     ... this.dad.wellFormedHelp(int childYob) -- boolean
+    ... this.dad.ancNames() ...              -- ILoString
+    ... this.dad.ancNamesHelp(ILoString rsf) -- ILoString
      */
 
     // To compute the number of known ancestors of this Person
@@ -171,6 +197,23 @@ class Person implements IAT {
         return this.yob <= childYob &&
                 this.mom.wellFormedHelp(this.yob) &&
                 this.dad.wellFormedHelp(this.yob);
+    }
+
+    // To compute the names of all the known Person
+    // (including this Person tree itself)
+    public ILoString ancNames() {
+        return this.ancNamesHelp(new MtLoString());
+    }
+
+    public ILoString ancNamesHelp(ILoString rsf) {
+        // 1. Add my name to the list I was given
+        ILoString withMe = new ConsLoString(this.name, rsf);
+
+        // 2. Pass that new list to Mom and get her results back
+        ILoString withMomSide = this.mom.ancNamesHelp(withMe);
+
+        // 3. Pass Mom's results to Dad so he can add his side
+        return this.dad.ancNamesHelp(withMomSide);
     }
 }
 
@@ -220,5 +263,15 @@ class ExamplesIAT {
                 t.checkExpect(
                         new Person("Zane", 2000, true, this.andrew, this.bree).wellFormed(),
                         false);
+    }
+
+    // test the method ancNames in the classes the implement IAT interface
+    boolean testAncNames(Tester t) {
+        return t.checkExpect(this.david.ancNames(),
+                    new ConsLoString("Edward",
+                        new ConsLoString("David", new MtLoString()))) &&
+                t.checkExpect(this.eustace.ancNames(),
+                    new ConsLoString("Eustace", new MtLoString())) &&
+                t.checkExpect(new Unknown().ancNames(), new MtLoString());
     }
 }
