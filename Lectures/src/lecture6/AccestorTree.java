@@ -33,6 +33,18 @@ interface IAT {
     // To assist in collecting ancestor names by passing along the names
     // discovered so far in the traversal
     ILoString ancNamesHelp(ILoString rsf);
+
+    // produce the youngest grandparent of an IAT
+    IAT youngestGrandparent();
+
+    // produce the youngest parent of an IAT
+    IAT youngestGrandparentHelp();
+
+    // get the year of birth of an IAT
+    int getYob();
+
+    // produce the younger IAT of this IAT and other IAT
+    IAT younger(IAT other);
 }
 interface ILoString {
 }
@@ -55,13 +67,17 @@ class Unknown implements IAT {
 
     /*TEMPLATE
     METHODS:
-    ... this.count() ...                -- int
-    ... this.countHelp() ...            -- int
-    ... this.femaleAncOver40()          -- int
-    ... this.wellFormed()               -- boolean
-    ... wellFormedHelp(int childYob)    -- boolean
-    ... this.ancNames()                 -- ILoString
+    ... this.count() ...                    -- int
+    ... this.countHelp() ...                -- int
+    ... this.femaleAncOver40()              -- int
+    ... this.wellFormed()                   -- boolean
+    ... wellFormedHelp(int childYob)        -- boolean
+    ... this.ancNames()                     -- ILoString
     ... this.ancNamesHelp(ILoString rsf)    -- ILoString
+    ... this.youngestGrandparent()          -- IAT
+    ... this.youngestGrandparentHelp()      -- IAT
+    ... this.younger(IAT other)             -- IAT
+    ... this.getYob()                       -- int
      */
 
     // To compute the number of known ancestors of this Unknown (excluding this Unknown itself)
@@ -109,6 +125,26 @@ class Unknown implements IAT {
     public ILoString ancNamesHelp(ILoString rsf) {
         return rsf;
     }
+
+    // produce the youngest grandparent of an IAT Unknown
+    public IAT youngestGrandparent() {
+        return this;
+    }
+
+    // produce the youngest parent of an IAT Unknown
+    public IAT youngestGrandparentHelp() {
+        return this;
+    }
+
+    // get the year of birth of an IAT Unknown
+    public int getYob() {
+        return 0;
+    }
+
+    // produce the younger IAT of this IAT and other of an Unknown IAT
+    public IAT younger(IAT other) {
+        return other;
+    }
 }
 
 class Person implements IAT {
@@ -141,6 +177,10 @@ class Person implements IAT {
     ... this.wellFormedHelp(int childYob)   -- boolean
     ... this.ancNames() ...                 -- ILoString
     ... this.ancNamesHelp(ILoString rsf)    -- ILoString
+    ... this.youngestGrandparent()          -- IAT
+    ... this.youngestGrandparentHelp()      -- IAT
+    ... this.getYob()                       -- int
+    ... this.younger(IAT other)             -- IAT
     METHODS OF THE FIELDS:
     ... this.mom.count()                    -- int
     ... this.mom.countHelp() ...            -- int
@@ -149,6 +189,10 @@ class Person implements IAT {
     ... this.mom.wellFormedHelp(int childYob) -- boolean
     ... this.mom.ancNames() ...              -- ILoString
     ... this.mom.ancNamesHelp(ILoString)     -- ILoString
+    ... this.mom.youngestGrandparent()      -- IAT
+    ... this.mom.youngestGrandparentHelp()  -- IAT
+    ... this.mom.getYob()                   -- int
+    ... this.mom.younger(IAT other)         -- IAT
     ... this.dad.count()                    -- int
     ... this.dad.countHelp() ...            -- int
     ... this.dad.femaleAncOver40()          -- int
@@ -156,6 +200,10 @@ class Person implements IAT {
     ... this.dad.wellFormedHelp(int childYob) -- boolean
     ... this.dad.ancNames() ...              -- ILoString
     ... this.dad.ancNamesHelp(ILoString rsf) -- ILoString
+    ... this.dad.youngestGrandparent()      -- IAT
+    ... this.dad.youngestGrandparentHelp()  -- IAT
+    ... this.dad.getYob()                   -- int
+    ... this.dad.younger(IAT other)         -- IAT
      */
 
     // To compute the number of known ancestors of this Person
@@ -215,6 +263,31 @@ class Person implements IAT {
         // 3. Pass Mom's results to Dad so he can add his side
         return this.dad.ancNamesHelp(withMomSide);
     }
+
+    // produce the youngest grandparent of an IAT Person
+    public IAT youngestGrandparent() {
+        IAT momSide = this.mom.youngestGrandparentHelp();
+        IAT dadSide = this.dad.youngestGrandparentHelp();
+        return momSide.younger(dadSide);
+    }
+
+    // produce the youngest parent of an IAT Person
+    public IAT youngestGrandparentHelp() {
+        return this.mom.younger(this.dad);
+    }
+
+    // get the year of birth of an IAT Person
+    public int getYob() {
+        return this.yob;
+    }
+
+    // produce the younger IAT of this IAT and other of a Person IAT
+    public IAT younger(IAT other) {
+        if (this.yob > other.getYob()) {
+            return this;
+        }
+        return other;
+    }
 }
 
 class ExamplesIAT {
@@ -273,5 +346,37 @@ class ExamplesIAT {
                 t.checkExpect(this.eustace.ancNames(),
                     new ConsLoString("Eustace", new MtLoString())) &&
                 t.checkExpect(new Unknown().ancNames(), new MtLoString());
+    }
+
+    // test the method getYob in the classes that implement IAT
+    boolean testGetYob(Tester t) {
+        return t.checkExpect(this.enid.getYob(), 1904) &&
+                t.checkExpect(this.andrew.getYob(), 2001) &&
+                t.checkExpect(new Unknown().getYob(), 0);
+    }
+
+    // test the method youngestGrandparentHelp in the classes that implement IAT interface
+    boolean testYoungestGrandparentHelp(Tester t) {
+        return  // Testing Clyde's parents: Daisy (1927) vs David (1925). Daisy is younger.
+                t.checkExpect(this.clyde.youngestGrandparentHelp(), this.daisy) &&
+                // Testing Bree's parents: Claire (1956) vs Cameron (1959). Cameron is younger.
+                t.checkExpect(this.bree.youngestGrandparentHelp(), this.cameron) &&
+                // Testing Darren's parents: Enid (1904) vs Unknown. Enid is younger.
+                t.checkExpect(this.darren.youngestGrandparentHelp(), this.enid) &&
+                // Testing Unknown: should just return an Unknown
+                t.checkExpect(new Unknown().youngestGrandparentHelp(), new Unknown());
+    }
+
+    // test the method younger in the classes that implement IAT interface
+    boolean testYoungerIAT(Tester t) {
+        return t.checkExpect(this.enid.younger(this.edward), this.enid) // 1904 is younger than 1902
+                && t.checkExpect(this.enid.younger(new Unknown()), this.enid); // Person is younger than Unknown(0)
+    }
+
+    // test the method youngestGrandparent of the classes that implement IAT
+    boolean testYoungestGrandparent(Tester t) {
+        return t.checkExpect(this.david.youngestGrandparent(), new Unknown()) &&
+                t.checkExpect(this.andrew.youngestGrandparent(), this.candace) &&
+                t.checkExpect(this.enid.youngestGrandparent(), new Unknown());
     }
 }
