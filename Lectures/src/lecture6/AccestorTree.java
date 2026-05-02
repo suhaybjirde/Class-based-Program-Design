@@ -45,6 +45,14 @@ interface IAT {
 
     // produce the younger IAT of this IAT and other IAT
     IAT younger(IAT other);
+
+    // produce many generations are completely known of an IAT
+    // (including this IAT’s generation)
+    int numTotalGens();
+
+    // To track the number of full generations discovered so far (rsf) and
+    // return the minimum depth achieved by both the mother's and father's sides.
+    int numTotalGensHelp(int rsf);
 }
 interface ILoString {
 }
@@ -78,6 +86,8 @@ class Unknown implements IAT {
     ... this.youngestGrandparentHelp()      -- IAT
     ... this.younger(IAT other)             -- IAT
     ... this.getYob()                       -- int
+    ... this.numTotalGens()                 -- int
+    ... this.numTotalGensHelp(int rsf)      -- int
      */
 
     // To compute the number of known ancestors of this Unknown (excluding this Unknown itself)
@@ -145,6 +155,19 @@ class Unknown implements IAT {
     public IAT younger(IAT other) {
         return other;
     }
+
+    // produce many generations are completely known of an Unknown IAT
+    // (including this IAT’s generation)
+    public int numTotalGens() {
+        return 0;
+    }
+
+    // produce how generations are completely known of this Unknown IAT
+    // accumulator rsf: is the number of complete generations discovered so far
+    // (including this IAT’s generation)
+    public int numTotalGensHelp(int rsf) {
+        return rsf;
+    }
 }
 
 class Person implements IAT {
@@ -181,6 +204,8 @@ class Person implements IAT {
     ... this.youngestGrandparentHelp()      -- IAT
     ... this.getYob()                       -- int
     ... this.younger(IAT other)             -- IAT
+    ... this.numTotalGens()                 -- int
+    ... this.numTotalGensHelp(int rsf)      -- int
     METHODS OF THE FIELDS:
     ... this.mom.count()                    -- int
     ... this.mom.countHelp() ...            -- int
@@ -193,6 +218,8 @@ class Person implements IAT {
     ... this.mom.youngestGrandparentHelp()  -- IAT
     ... this.mom.getYob()                   -- int
     ... this.mom.younger(IAT other)         -- IAT
+    ... this.mom.numTotalGens()             -- int
+    ... this.mom.numTotalGensHelp(int rsf)  -- int
     ... this.dad.count()                    -- int
     ... this.dad.countHelp() ...            -- int
     ... this.dad.femaleAncOver40()          -- int
@@ -204,6 +231,8 @@ class Person implements IAT {
     ... this.dad.youngestGrandparentHelp()  -- IAT
     ... this.dad.getYob()                   -- int
     ... this.dad.younger(IAT other)         -- IAT
+    ... this.dad.numTotalGens()             -- int
+    ... this.dad.numTotalGensHelp(int rsf)  -- int
      */
 
     // To compute the number of known ancestors of this Person
@@ -287,6 +316,21 @@ class Person implements IAT {
             return this;
         }
         return other;
+    }
+
+    // produce many generations are completely known of a Person IAT
+    // (including this IAT’s generation)
+    public int numTotalGens() {
+        return this.numTotalGensHelp(0);
+    }
+
+    // produce how many generations are completely known of this Person IAT
+    // accumulator rsf: is the number of complete generations discovered so far
+    // (including this IAT’s generation)
+    public int numTotalGensHelp(int rsf) {
+        int momSide = this.mom.numTotalGensHelp(1 + rsf);
+        int dadSide = this.dad.numTotalGensHelp(1 + rsf);
+        return Math.min(momSide, dadSide);
     }
 }
 
@@ -378,5 +422,19 @@ class ExamplesIAT {
         return t.checkExpect(this.david.youngestGrandparent(), new Unknown()) &&
                 t.checkExpect(this.andrew.youngestGrandparent(), this.candace) &&
                 t.checkExpect(this.enid.youngestGrandparent(), new Unknown());
+    }
+
+    // test the method numTotalGensHelp of the classes that implement IAT
+    boolean testNumTotalGensHelp(Tester t) {
+        return t.checkExpect(this.andrew.numTotalGensHelp(0), 3) &&
+                t.checkExpect(this.enid.numTotalGensHelp(0), 1) &&
+                t.checkExpect(new Unknown().numTotalGensHelp(0), 0);
+    }
+
+    // test the method numTotalGens of the classes that implement IAT
+    boolean testNumTotalGens(Tester t) {
+        return t.checkExpect(this.andrew.numTotalGens(), 3) &&
+                t.checkExpect(this.enid.numTotalGens(), 1) &&
+                t.checkExpect(new Unknown().numTotalGens(), 0);
     }
 }
