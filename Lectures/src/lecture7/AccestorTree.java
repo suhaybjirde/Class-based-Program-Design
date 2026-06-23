@@ -67,10 +67,25 @@ interface IAT {
     IAT youngestAncInGen(int gen);
 }
 interface ILoString {
+    ILoString append(String s);
+    ILoString appendAccumulatorStyle(String s);
+    ILoString appendAccumulatorStyleHelp(String s, ILoString acc);
 }
 
 class MtLoString implements ILoString {
     MtLoString() {}
+
+    public ILoString append(String s) {
+        return new ConsLoString(s, this);
+    }
+
+    public ILoString appendAccumulatorStyle(String s) {
+        return this.appendAccumulatorStyleHelp(s, this);
+    }
+
+    public ILoString appendAccumulatorStyleHelp(String s, ILoString acc) {
+        return new ConsLoString(s, acc);
+    }
 }
 
 class ConsLoString implements ILoString {
@@ -80,6 +95,18 @@ class ConsLoString implements ILoString {
     ConsLoString(String first, ILoString rest) {
         this.first = first;
         this.rest = rest;
+    }
+
+    public ILoString append(String s) {
+        return new ConsLoString(this.first, this.rest.append(s));
+    }
+
+    public ILoString appendAccumulatorStyle(String s) {
+        return this.appendAccumulatorStyleHelp(s, new MtLoString());
+    }
+
+    public ILoString appendAccumulatorStyleHelp(String s, ILoString acc) {
+        return this.rest.appendAccumulatorStyleHelp(s, new ConsLoString(this.first, acc));
     }
 }
 class Unknown implements IAT {
@@ -393,6 +420,30 @@ class Person implements IAT {
         else {
             return this.mom.youngestAncInGen(gen - 1).youngerIAT(this.dad.youngestAncInGen(gen - 1));
         }
+    }
+}
+
+class ExamplesILoString {
+    ExamplesILoString() {}
+
+    ILoString alphabets = new ConsLoString("A", new ConsLoString("B", new ConsLoString("C", new MtLoString())));
+
+    // test the append method
+    boolean testAppend(Tester t) {
+        return t.checkExpect(alphabets.append("D"),
+                new ConsLoString("A",
+                        new ConsLoString("B",
+                                new ConsLoString("C",
+                                        new ConsLoString("D", new MtLoString())))));
+    }
+
+    // test the appendAccumulatorStyle method
+    boolean testAppendAccumulatorStyle(Tester t) {
+        return t.checkExpect(this.alphabets.appendAccumulatorStyle("D"),
+                new ConsLoString("D",
+                        new ConsLoString("C",
+                                new ConsLoString("B",
+                                        new ConsLoString("A", new MtLoString())))));
     }
 }
 
